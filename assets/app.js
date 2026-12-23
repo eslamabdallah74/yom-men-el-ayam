@@ -257,7 +257,7 @@
     img.alt = 'صفحة ' + ar(n) + ' من ' + ar(cur.total);
     img.src = url;
 
-    $('chromeCount').textContent = ar(n) + ' / ' + ar(cur.total);
+    $('chromeCount').textContent = ar(n) + ' من ' + ar(cur.total);
     $('barFill').style.width = (n / cur.total * 100) + '%';
     $('end').hidden = true;
 
