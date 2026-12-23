@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0b">
+<meta name="color-scheme" content="dark">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>يوم من الأيام</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+</head>
+<body>
+
+<main id="home" class="home">
+  <header class="brand">
+    <h1 id="seriesTitle">يوم من الأيام</h1>
+    <p id="seriesSub" class="tag"></p>
+  </header>
+
+  <div id="continue" class="continue" hidden></div>
+
+  <ol id="homeList" class="chapters"></ol>
+
+  <footer class="foot">
+    <span id="footNote"></span>
+  </footer>
+</main>
+
+<div id="reader" class="reader" hidden>
+  <div class="stage" id="stage">
+    <img id="page" alt="" draggable="false" decoding="async">
+    <div id="pageError" class="page-error" hidden>
+      <p>الصفحة مش راضية تتحمّل.</p>
+      <button type="button" id="retry" class="btn ghost">جرّب تاني</button>
+    </div>
+  </div>
+
+  <div class="tap tap-next" id="tapNext" aria-hidden="true"></div>
+  <div class="tap tap-prev" id="tapPrev" aria-hidden="true"></div>
+  <div class="tap tap-mid" id="tapMid" aria-hidden="true"></div>
+
+  <header class="chrome chrome-top" id="chromeTop">
+    <a class="back" href="#/" aria-label="كل الفصول">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </a>
+    <div class="chrome-title" id="chromeTitle"></div>
+    <div class="chrome-count" id="chromeCount" aria-live="polite"></div>
+  </header>
+
+  <div class="edge-arrows" id="edgeArrows" aria-hidden="true">
+    <button type="button" class="edge edge-prev" id="edgePrev" tabindex="-1"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button type="button" class="edge edge-next" id="edgeNext" tabindex="-1"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+
+  <div class="bar" id="bar"><i id="barFill"></i></div>
+
+  <div class="end" id="end" hidden>
+    <div class="end-card">
+      <p class="end-kicker">خلصت الفصل</p>
+      <h2 id="endTitle"></h2>
+      <div class="end-actions">
+        <a id="endNext" class="btn" href="#/">الفصل اللي بعده</a>
+        <a class="btn ghost" href="#/">كل الفصول</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="hint" id="hint" hidden>
+    <p>اضغط على شمال الصفحة أو اسحب بإيدك لليمين للصفحة اللي بعدها، وعلى اليمين ترجع لورا.</p>
+    <button type="button" id="hintOk" class="btn ghost">تمام</button>
+  </div>
+</div>
+
+<script src="assets/app.js"></script>
+</body>
+</html>
