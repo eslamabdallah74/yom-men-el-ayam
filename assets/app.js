@@ -312,7 +312,7 @@
     var top = $('chromeTop');
     top.classList.remove('hidden');
     clearTimeout(chromeTimer);
-    chromeTimer = setTimeout(hideChrome, 2800);
+    chromeTimer = setTimeout(hideChrome, 4000);
   }
 
   function hideChrome() {
