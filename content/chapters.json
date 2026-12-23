@@ -1,0 +1,15 @@
+{
+  "series": {
+    "title": "يوم من الأيام",
+    "subtitle": "قصة مصورة"
+  },
+  "chapters": [
+    {
+      "id": "ch01",
+      "title": "آخر تعديل",
+      "pages": 20,
+      "ext": "jpg",
+      "pad": 2
+    }
+  ]
+}
