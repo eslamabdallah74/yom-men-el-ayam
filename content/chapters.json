@@ -7,10 +7,11 @@
     {
       "id": "ch01",
       "title": "آخر تعديل",
-      "pages": 19,
+      "pages": 20,
       "total": 20,
       "ext": "jpg",
-      "pad": 2
+      "pad": 2,
+      "endCard": false
     }
   ]
 }
