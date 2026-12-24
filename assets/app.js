@@ -31,6 +31,7 @@
   var chromeTimer = 0;
   var swipedAt = 0;
   var zoom = 1;
+  var noteTimer = 0;
 
   var $ = function (id) { return document.getElementById(id); };
 
@@ -171,8 +172,9 @@
     chs.forEach(function (ch) {
       var p = progress[ch.id];
       var total = ch.pages || (p && p.total) || 0;
+      var planned = Math.max(total, ch.total || total);
       var page = p ? (total ? Math.min(p.page, total) : p.page) : 0;
-      var pct = total && page ? Math.round(page / total * 100) : 0;
+      var pct = planned && page ? Math.round(page / planned * 100) : 0;
 
       var li = document.createElement('li');
       var link = document.createElement('a');
@@ -193,7 +195,7 @@
         '<div class="ch-kicker">الفصل ' + ar(ch._index + 1) + '</div>' +
         '<div class="ch-name">' + esc(ch.title || '') + '</div>' +
         '<div class="ch-meta">' +
-          (total ? ar(total) + ' صفحة' : '') +
+          (total ? (planned > total ? ar(total) + ' من ' + ar(planned) + ' صفحة' : ar(total) + ' صفحة') : '') +
           (page ? (total ? ' · وقفت عند صفحة ' + ar(page) : 'وقفت عند صفحة ' + ar(page)) : '') +
         '</div>' +
         '<div class="ch-progress"><i style="width:' + pct + '%"></i></div>';
@@ -229,7 +231,7 @@
       var saved = progress[ch.id] && progress[ch.id].page;
       var start = wanted || saved || 1;
       start = Math.max(1, Math.min(start, total));
-      cur = { ch: ch, page: start, total: total };
+      cur = { ch: ch, page: start, total: total, planned: Math.max(total, ch.total || total) };
       $('chromeTitle').textContent = chapterLabel(ch);
       $('end').hidden = true;
       setPage(start, true);
@@ -265,7 +267,7 @@
   function setPage(n, first) {
     if (!cur) return;
     if (n < 1) n = 1;
-    if (n > cur.total) { showEnd(); return; }
+    if (n > cur.total) { pastEnd(); return; }
     cur.page = n;
 
     var img = $('page');
@@ -284,7 +286,7 @@
     img.src = url;
 
     $('chromeCount').textContent = ar(n) + ' من ' + ar(cur.total);
-    $('barFill').style.width = (n / cur.total * 100) + '%';
+    $('barFill').style.width = (n / cur.planned * 100) + '%';
     $('end').hidden = true;
 
     saveProgress(cur.ch, n, cur.total);
@@ -308,7 +310,7 @@
 
   function goNext() {
     if (!cur) return;
-    if (cur.page >= cur.total) { showEnd(); return; }
+    if (cur.page >= cur.total) { pastEnd(); return; }
     setPage(cur.page + 1);
   }
 
@@ -316,6 +318,24 @@
     if (!cur) return;
     if (cur.page <= 1) { showChrome(); return; }
     setPage(cur.page - 1);
+  }
+
+  function pastEnd() {
+    if (!cur) return;
+    if (cur.planned > cur.total) { showNote(); return; }
+    showEnd();
+  }
+
+  function showNote() {
+    var note = $('note');
+    note.textContent = 'الباقي لسه مش مرسوم';
+    note.hidden = false;
+    note.classList.remove('hide');
+    clearTimeout(noteTimer);
+    noteTimer = setTimeout(function () {
+      note.classList.add('hide');
+      noteTimer = setTimeout(function () { note.hidden = true; }, 300);
+    }, 2200);
   }
 
   function showEnd() {
