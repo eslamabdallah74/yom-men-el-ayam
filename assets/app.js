@@ -13,7 +13,7 @@
   }
 
   var K_PROGRESS = 'ymd.progress.v1';
-  var K_HINT = 'ymd.hint.v1';
+  var K_HINT = 'ymd.hint.v2';
 
   var store = {
     get: function (k, fb) {
@@ -30,6 +30,7 @@
   var cur = null;          // { ch, page, total }
   var chromeTimer = 0;
   var swipedAt = 0;
+  var zoom = 1;
 
   var $ = function (id) { return document.getElementById(id); };
 
@@ -237,6 +238,30 @@
     });
   }
 
+  function setZoom(z, ax, ay) {
+    var stage = $('stage');
+    var img = $('page');
+    z = Math.max(1, Math.min(3, z));
+    var rect = stage.getBoundingClientRect();
+    if (ax == null) { ax = rect.width / 2; ay = rect.height / 2; }
+    var relX = (stage.scrollLeft + ax) / (stage.scrollWidth || 1);
+    var relY = (stage.scrollTop + ay) / (stage.scrollHeight || 1);
+    zoom = z;
+    img.style.width = (zoom * 100) + '%';
+    stage.classList.toggle('zoomed', zoom > 1.01);
+    stage.scrollLeft = relX * stage.scrollWidth - ax;
+    stage.scrollTop = relY * stage.scrollHeight - ay;
+  }
+
+  function resetZoom() {
+    var stage = $('stage');
+    zoom = 1;
+    $('page').style.width = '100%';
+    stage.classList.remove('zoomed');
+    stage.scrollTop = 0;
+    stage.scrollLeft = 0;
+  }
+
   function setPage(n, first) {
     if (!cur) return;
     if (n < 1) n = 1;
@@ -255,6 +280,7 @@
       $('pageError').hidden = false;
     };
     img.alt = 'صفحة ' + ar(n) + ' من ' + ar(cur.total);
+    resetZoom();
     img.src = url;
 
     $('chromeCount').textContent = ar(n) + ' من ' + ar(cur.total);
@@ -331,19 +357,6 @@
   function bind() {
     window.addEventListener('hashchange', route);
 
-    $('tapNext').addEventListener('click', function () {
-      if (Date.now() - swipedAt < 400) return;
-      goNext();
-    });
-    $('tapPrev').addEventListener('click', function () {
-      if (Date.now() - swipedAt < 400) return;
-      goPrev();
-    });
-    $('tapMid').addEventListener('click', function () {
-      if (Date.now() - swipedAt < 400) return;
-      if ($('chromeTop').classList.contains('hidden')) showChrome();
-      else hideChrome();
-    });
     $('edgeNext').addEventListener('click', function (e) { e.stopPropagation(); goNext(); });
     $('edgePrev').addEventListener('click', function (e) { e.stopPropagation(); goPrev(); });
     $('retry').addEventListener('click', function () { if (cur) setPage(cur.page); });
@@ -369,27 +382,87 @@
       }
     });
 
-    // swipe: in a right-to-left book the next page comes from the left,
-    // so dragging the page to the right brings it in.
+    var stage = $('stage');
+    var lastTap = 0, tapX = 0, tapY = 0, tapTimer = 0, swallowClick = false;
     var startX = 0, startY = 0, tracking = false;
-    var reader = $('reader');
+    var pinch = null;
 
-    reader.addEventListener('pointerdown', function (e) {
-      if (e.target.closest('.chrome, .end, .hint, .edge')) { tracking = false; return; }
+    stage.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
       tracking = true; startX = e.clientX; startY = e.clientY;
     });
 
-    reader.addEventListener('pointerup', function (e) {
+    stage.addEventListener('pointerup', function (e) {
       if (!tracking) return;
       tracking = false;
-      var dx = e.clientX - startX;
-      var dy = e.clientY - startY;
+      if (zoom > 1.01) return;
+      var dx = e.clientX - startX, dy = e.clientY - startY;
       if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+        swallowClick = true;
         swipedAt = Date.now();
         if (dx > 0) goNext(); else goPrev();
       }
     });
 
-    reader.addEventListener('pointercancel', function () { tracking = false; });
+    stage.addEventListener('pointercancel', function () { tracking = false; });
+
+    stage.addEventListener('click', function (e) {
+      if (swallowClick) { swallowClick = false; return; }
+      if (Date.now() - swipedAt < 400) return;
+      var rect = stage.getBoundingClientRect();
+      var x = e.clientX - rect.left, y = e.clientY - rect.top;
+      var now = Date.now();
+      if (now - lastTap < 300 && Math.abs(x - tapX) < 45 && Math.abs(y - tapY) < 45) {
+        clearTimeout(tapTimer);
+        lastTap = 0;
+        if (zoom > 1.01) resetZoom(); else setZoom(2.2, x, y);
+        return;
+      }
+      lastTap = now; tapX = x; tapY = y;
+      clearTimeout(tapTimer);
+      tapTimer = setTimeout(function () {
+        if (zoom > 1.01) return;
+        if (x < rect.width * 0.42) goNext();
+        else if (x > rect.width * 0.58) goPrev();
+        else if ($('chromeTop').classList.contains('hidden')) showChrome();
+        else hideChrome();
+      }, 240);
+    });
+
+    stage.addEventListener('touchstart', function (e) {
+      if (e.touches.length === 2) {
+        clearTimeout(tapTimer);
+        lastTap = 0;
+        pinch = { d: touchDist(e.touches), z: zoom };
+      }
+    }, { passive: true });
+
+    stage.addEventListener('touchmove', function (e) {
+      if (e.touches.length === 2 && pinch) {
+        e.preventDefault();
+        var mid = touchMid(e.touches, stage);
+        setZoom(pinch.z * touchDist(e.touches) / pinch.d, mid.x, mid.y);
+      }
+    }, { passive: false });
+
+    stage.addEventListener('touchend', function (e) {
+      if (pinch && e.touches.length < 2) {
+        pinch = null;
+        if (zoom < 1.06) resetZoom();
+      }
+    }, { passive: true });
+  }
+
+  function touchDist(t) {
+    var dx = t[0].clientX - t[1].clientX, dy = t[0].clientY - t[1].clientY;
+    return Math.sqrt(dx * dx + dy * dy) || 1;
+  }
+
+  function touchMid(t, el) {
+    var r = el.getBoundingClientRect();
+    return {
+      x: (t[0].clientX + t[1].clientX) / 2 - r.left,
+      y: (t[0].clientY + t[1].clientY) / 2 - r.top
+    };
   }
 })();
