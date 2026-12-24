@@ -281,11 +281,11 @@
       img.classList.remove('loading');
       $('pageError').hidden = false;
     };
-    img.alt = 'صفحة ' + ar(n) + ' من ' + ar(cur.total);
+    img.alt = 'صفحة ' + ar(n) + ' من ' + ar(cur.planned);
     resetZoom();
     img.src = url;
 
-    $('chromeCount').textContent = ar(n) + ' من ' + ar(cur.total);
+    $('chromeCount').textContent = ar(n) + ' من ' + ar(cur.planned);
     $('barFill').style.width = (n / cur.planned * 100) + '%';
     $('end').hidden = true;
 
