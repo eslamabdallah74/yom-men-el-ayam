@@ -323,6 +323,7 @@
   function pastEnd() {
     if (!cur) return;
     if (cur.planned > cur.total) { showNote(); return; }
+    if (cur.ch && cur.ch.endCard === false) { showChrome(); return; }
     showEnd();
   }
 
@@ -396,7 +397,8 @@
       } else if (k === 'Home') {
         e.preventDefault(); setPage(1);
       } else if (k === 'End') {
-        e.preventDefault(); showEnd();
+        e.preventDefault();
+        if (cur.ch && cur.ch.endCard === false) { setPage(cur.total); } else { showEnd(); }
       } else if (k === 'Escape') {
         location.hash = '#/';
       }
